@@ -1,7 +1,7 @@
 # Render Blueprint: New > Blueprint in the Render dashboard, pick this repo, and Render reads this file.
 services:
   - type: web
-    name: ghana-hotel-recommender
+    name: getaway-planner
     runtime: python
     plan: free                      # sleeps after 15 min idle; first request then takes ~30-60 s
     region: frankfurt
