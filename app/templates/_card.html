@@ -1,0 +1,19 @@
+{% macro hotel_card(h) %}
+<div class="col">
+  <div class="card h-100">
+    <img src="{{ h.image_urls[0] if h.image_urls else url_for('static', path='images/others/placeholder.jpg') }}"
+         class="card-img-top hotel-img" alt="{{ h.title }}" loading="lazy">
+    <div class="card-body">
+      <h5 class="card-title"><a href="/hotels/{{ h.place_id }}" class="text-decoration-none">{{ h.title }}</a></h5>
+      <p class="card-subtitle text-body-secondary small mb-2">
+        {{ h.city or h.region }} · {{ h.region }} ·
+        {% if h.price %}${{ '%.0f'|format(h.price) }}/night{% else %}price not listed{% endif %}
+      </p>
+      <p class="small mb-2">{{ h.reason }}</p>
+      {% for a in h.matched %}<span class="badge text-bg-success me-1">{{ a }}</span>{% endfor %}
+      {% for a in h.missing %}<span class="badge text-bg-light border me-1 text-decoration-line-through">{{ a }}</span>{% endfor %}
+    </div>
+    <div class="card-footer small text-body-secondary">Score {{ '%.2f'|format(h.score) }}</div>
+  </div>
+</div>
+{% endmacro %}
