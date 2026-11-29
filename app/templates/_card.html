@@ -1,7 +1,7 @@
 {% macro hotel_card(h) %}
 <div class="col">
   <div class="card h-100">
-    <img src="{{ h.image_urls[0] if h.image_urls else url_for('static', path='images/others/placeholder.jpg') }}"
+    <img src="{{ h.image_urls[0] if h.image_urls else '/static/images/others/placeholder.jpg' }}"
          class="card-img-top hotel-img" alt="{{ h.title }}" loading="lazy">
     <div class="card-body">
       <h5 class="card-title"><a href="/hotels/{{ h.place_id }}" class="text-decoration-none">{{ h.title }}</a></h5>
@@ -11,10 +11,36 @@
         {% if h.rating %} · ★ {{ h.rating }}{% endif %}
       </p>
       <p class="small mb-2">{{ h.reason }}</p>
-      <div class="mb-2">
-        {% for a in h.matched %}<span class="badge text-bg-success me-1">{{ a }}</span>{% endfor %}
-        {% for a in h.missing %}<span class="badge text-bg-light border me-1 text-decoration-line-through">{{ a }}</span>{% endfor %}
-      </div>
+      {% if h.breakdown %}
+      <ul class="list-unstyled small mb-2">
+        {% for row in h.breakdown %}
+        <li class="mb-2">
+          <div class="d-flex justify-content-between">
+            <span>
+              {% if row.kind == 'amenity' %}
+                {% if row.has %}<span class="text-success" aria-label="has">✓</span>{% else %}<span class="text-danger" aria-label="missing">✗</span>{% endif %}
+              {% endif %}
+              {{ row.label }}
+              {% if row.kind == 'amenity' and row.review %}<span class="text-body-secondary"> · {{ row.review.category_label|lower }} reviews</span>{% endif %}
+            </span>
+            {% if row.review %}
+            <span class="text-body-secondary" title="{{ row.review.category_label }}: {{ row.review.mentions }} review mentions">
+              {{ row.review.score }}/100{% if row.review.estimated %}*{% endif %}
+            </span>
+            {% elif row.kind == 'amenity' %}<span class="text-body-secondary">{{ 'listed' if row.has else 'not listed' }}</span>{% endif %}
+          </div>
+          {% if row.review %}
+          <div class="progress aspect-bar" role="progressbar" aria-label="{{ row.label }} review score" aria-valuenow="{{ row.review.score }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar {{ 'bg-secondary' if row.review.estimated else ('bg-success' if row.review.score >= 80 else ('bg-warning' if row.review.score >= 60 else 'bg-danger')) }}" style="width: {{ row.review.score }}%"></div>
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if h.breakdown|selectattr('review')|selectattr('review.estimated')|list %}
+      <p class="text-body-secondary mb-2" style="font-size:.75rem">* Few reviews mention this, so the score is mostly the average for all hotels.</p>
+      {% endif %}
+      {% endif %}
       {% set top = h.praised[0] if h.praised else none %}
       {% if top and top.quote %}<p class="small quote mb-0">“{{ top.quote }}”</p>{% endif %}
     </div>

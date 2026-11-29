@@ -48,7 +48,7 @@ data/                scraped and processed data
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python scripts/build_db.py          # creates data/hotels.db (SQLite) and scores review categories
 uvicorn app.main:app --reload       # open http://127.0.0.1:8000
 pytest                              # run the tests
@@ -60,6 +60,21 @@ sentence such as "a quiet beach resort in Cape Coast with a pool and good food, 
 JSON API: `POST /api/recommend` with `{"text": "..."}` (and optional structured overrides such as
 `"region"`, `"max_price"`, `"amenities"`, `"aspects"`), `GET /api/parse?text=...` to see how a sentence
 is understood, `GET /api/hotels/{place_id}`, `GET /api/options`. Interactive docs at `/docs`.
+
+## Deploying on Render
+
+The repo includes a Render Blueprint (`render.yaml`).
+
+1. Push the branch to GitHub and merge it into `main`.
+2. In the Render dashboard choose **New > Blueprint**, connect the repo and confirm. Render reads
+   `render.yaml`, installs `requirements.txt`, builds the SQLite database during the build
+   (`python scripts/build_db.py`) and starts uvicorn.
+3. When asked for `ANTHROPIC_API_KEY`, leave it blank unless you want the LLM parser
+   (then also set `QUERY_PARSER=llm` under **Environment**).
+4. Every push to `main` redeploys. The database is rebuilt from the files in `data/` on each deploy,
+   so commit `data/aspects_llm.jsonl` if you ran the LLM extraction and want it used in production.
+
+The free plan sleeps after 15 minutes without traffic; the first request afterwards takes up to a minute.
 
 ### Optional: LLM review extraction and query parsing
 

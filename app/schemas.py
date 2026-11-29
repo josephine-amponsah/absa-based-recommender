@@ -28,6 +28,21 @@ class Highlight(BaseModel):
     wanted: bool
 
 
+class ReviewScore(BaseModel):
+    category: str
+    category_label: str
+    score: int = Field(description="0-100")
+    mentions: int
+    estimated: bool = Field(description="Fewer than 3 mentions: mostly the catalogue average")
+
+
+class BreakdownRow(BaseModel):
+    label: str
+    kind: str = Field(description="'amenity' or 'category'")
+    has: Optional[bool] = Field(None, description="Whether the hotel lists the amenity (None for categories)")
+    review: Optional[ReviewScore] = None
+
+
 class RankedHotel(BaseModel):
     model_config = ConfigDict(extra="ignore")
     place_id: str
@@ -47,6 +62,7 @@ class RankedHotel(BaseModel):
     missing: list[str]
     praised: list[Highlight]
     warned: list[Highlight]
+    breakdown: list[BreakdownRow]
     reason: str
 
 

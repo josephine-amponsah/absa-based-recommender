@@ -18,7 +18,7 @@ import math
 from typing import Optional
 
 from app import config
-from app.aspects import CATEGORIES, OVERALL
+from app.aspects import AMENITY_CATEGORIES, CATEGORIES, OVERALL
 
 DEFAULT_PRIOR = 0.8
 
@@ -94,6 +94,34 @@ def _highlights(hotel: dict, wanted: list[str]) -> tuple[list[dict], list[dict]]
     return praised[:3], warned[:2]
 
 
+def _breakdown(hotel: dict, amenities: list[str], wanted: list[str], priors: dict) -> list[dict]:
+    """One row per thing the traveller asked for, for the result card.
+
+    Amenity rows say whether the hotel has it and, where reviews cover it, how guests rate it
+    (e.g. pool -> the pool and beach category). Remaining categories (e.g. quiet) get their own rows.
+    Scores are 0-100. `estimated` means too few mentions, so the score is mostly the catalogue average.
+    """
+    def review(cat):
+        e = hotel.get("aspects", {}).get(cat)
+        mentions = (e["pos"] + e["neg"]) if e else 0
+        score = category_score(hotel, cat, priors)
+        return {"category": cat, "category_label": CATEGORIES[cat], "score": round(score * 100),
+                "mentions": mentions, "estimated": mentions < 3}
+
+    rows, covered = [], set()
+    have = set(hotel["amenities"])
+    for a in amenities:
+        cat = AMENITY_CATEGORIES.get(a)
+        row = {"label": a, "kind": "amenity", "has": a in have, **({"review": review(cat)} if cat else {})}
+        rows.append(row)
+        if cat:
+            covered.add(cat)
+    for cat in wanted:
+        if cat not in covered:
+            rows.append({"label": CATEGORIES[cat], "kind": "category", "has": None, "review": review(cat)})
+    return rows
+
+
 def _reason(h: dict, amenities: list[str], note: str = "") -> str:
     parts = []
     if amenities:
@@ -133,6 +161,7 @@ def score_hotel(hotel: dict, amenities: list[str], wanted: list[str], idf: dict,
         "score": round(score, 4),
         "matched": [a for a in amenities if a in have], "missing": [a for a in amenities if a not in have],
         "praised": praised, "warned": warned,
+        "breakdown": _breakdown(hotel, amenities, wanted, priors),
     }
 
 
