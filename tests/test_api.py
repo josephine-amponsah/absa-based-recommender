@@ -10,29 +10,45 @@ def client(db_path, monkeypatch):
     return TestClient(app)
 
 
-def test_home_page_lists_regions(client):
+def test_home_page_asks_the_question(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert "Central Region" in r.text
+    assert "What kind of hotel amenities do you want and what&#39;s your budget?" in r.text
 
 
-def test_form_post_renders_results(client):
-    r = client.post("/recommendation", data={"region": "", "budget": "", "experience": ["pool", "beach access"]})
+def test_sentence_search_renders_results(client):
+    r = client.post("/search", data={"text": "a pool and beach in Cape Coast under $100"})
     assert r.status_code == 200
-    assert "Hotel A" in r.text
+    assert "Hotel A" in r.text and "what I understood" in r.text
 
 
-def test_json_api_contract(client):
-    r = client.post("/api/recommend", json={"region": "Central Region", "budget": "51-70", "experience": ["pool"]})
-    assert r.status_code == 200
+def test_empty_sentence_redirects_home(client):
+    r = client.post("/search", data={"text": "   "}, follow_redirects=False)
+    assert r.status_code == 303
+
+
+def test_json_api_with_text(client):
+    r = client.post("/api/recommend", json={"text": "pool in Cape Coast under $100"})
     body = r.json()
-    assert set(body) == {"query", "matches", "other_regions", "higher_budget"}
+    assert r.status_code == 200
+    assert body["query"]["region"] == "Central Region" and body["query"]["max_price"] == 100
     assert body["matches"][0]["place_id"] == "A"
-    assert body["matches"][0]["matched"] == ["pool"]
+    assert body["matches"][0]["review_score"] > 0
 
 
-def test_hotel_detail_and_404(client):
-    assert client.get("/hotels/A").status_code == 200
+def test_structured_fields_override_the_sentence(client):
+    body = client.post("/api/recommend", json={"text": "pool in Cape Coast", "region": "Unknown"}).json()
+    assert body["query"]["region"] == "Unknown"
+    assert [h["place_id"] for h in body["matches"]] == ["B"] or body["matches"] == []
+
+
+def test_parse_endpoint(client):
+    assert client.get("/api/parse", params={"text": "wifi in Accra"}).json()["amenities"] == ["free wi-fi"]
+
+
+def test_hotel_detail_shows_review_categories(client):
+    r = client.get("/hotels/A")
+    assert r.status_code == 200 and "Pool and beach" in r.text
     assert client.get("/api/hotels/nope").status_code == 404
 
 

@@ -27,14 +27,17 @@ The Destination Recommender Application is a project aimed at providing personal
 
 ```
 app/
-  main.py          FastAPI routes: HTML pages and the JSON API
+  main.py          FastAPI routes: chat-style search page, hotel pages and the JSON API
+  query_parser.py  turns a sentence into region, budget, amenities and review categories
+  aspects.py       the review categories and the word lists that map onto them
   recommender.py   ranking logic (pure functions, unit-tested)
   db.py            SQLite access, one read-only connection per request
   vocab.py         canonical amenities, price bands and regions
   schemas.py       request and response models
   config.py        paths and ranking weights
   templates/       Jinja pages (search, results, hotel detail)
-scripts/build_db.py  builds data/hotels.db from the scraped JSON and CSV files
+scripts/build_db.py         builds data/hotels.db from the scraped JSON and CSV files, then scores reviews
+scripts/extract_aspects.py  review-category scores from PyABSA output or an LLM (cached)
 eval/                hand-labelled queries, labelling helper and NDCG evaluation
 tests/               pytest suite
 notebooks/           data collection, cleaning and ABSA experiments
@@ -46,13 +49,28 @@ data/                scraped and processed data
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/build_db.py          # creates data/hotels.db (SQLite)
+python scripts/build_db.py          # creates data/hotels.db (SQLite) and scores review categories
 uvicorn app.main:app --reload       # open http://127.0.0.1:8000
 pytest                              # run the tests
 ```
 
-JSON API: `POST /api/recommend` with `{"region": "Central Region", "budget": "51-70", "experience": ["pool"]}`,
-`GET /api/hotels/{place_id}`, `GET /api/options`. Interactive docs at `/docs`.
+The home page asks *"What kind of hotel amenities do you want and what's your budget?"* and takes a
+sentence such as "a quiet beach resort in Cape Coast with a pool and good food, under $80 a night".
+
+JSON API: `POST /api/recommend` with `{"text": "..."}` (and optional structured overrides such as
+`"region"`, `"max_price"`, `"amenities"`, `"aspects"`), `GET /api/parse?text=...` to see how a sentence
+is understood, `GET /api/hotels/{place_id}`, `GET /api/options`. Interactive docs at `/docs`.
+
+### Optional: LLM review extraction and query parsing
+
+```bash
+pip install anthropic
+export ANTHROPIC_API_KEY=...
+python scripts/extract_aspects.py --backend llm --limit 50   # try 50 reviews first
+python scripts/extract_aspects.py --backend llm              # the rest; cached in data/aspects_llm.jsonl
+QUERY_PARSER=llm uvicorn app.main:app --reload               # parse sentences with Claude
+```
+Once the cache covers 90% of reviews, `build_db.py` uses it instead of the PyABSA output.
 
 # 2. Tools & Packages
 
@@ -107,8 +125,10 @@ The data table with description of each data has the prices, review ratings, gps
 
 ## Content-based Recommender
 
-- Score = 0.6 x match + 0.25 x rating + 0.15 x popularity, each scaled to 0-1. Match is the IDF-weighted share of requested experiences a hotel offers, so extra amenities never count against it. Rating is a Bayesian average, so a few 5-star reviews cannot outrank hundreds of 4.6s.
-- Outputs are in three forms: best matches, similar hotels outside the selected region, and hotels one price band above budget. Each result says why it is shown.
+- The traveller's sentence is parsed into a region, a price range, amenities and the review categories they care about (rules by default, Claude optionally).
+- Score = 0.40 x amenities + 0.30 x reviews + 0.20 x rating + 0.10 x popularity, each scaled to 0-1. Amenities is the IDF-weighted share of requested amenities a hotel offers, so extra amenities never count against it. Reviews is the average score over the review categories the traveller cares about (rooms, cleanliness, food, service, location, ambience, pool and beach, value, facilities, quiet and safety), or overall review quality if they named none. Rating is a Bayesian average, so a few 5-star reviews cannot outrank hundreds of 4.6s.
+- Category scores are smoothed positive shares: a hotel starts at the catalogue average for the category and moves towards its own share as mentions accumulate, so one glowing review does not beat 45 good ones out of 50.
+- Outputs are in three forms: best matches, similar hotels outside the selected region, and hotels up to 1.5x the stated budget. Each result says why it is shown and quotes a review.
 
 ## Knowledge-based Recommender
 
