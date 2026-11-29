@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block title %}{{ hotel.title }} · Ghana Hotel Recommender{% endblock %}
+{% block content %}
+<a href="/" class="small">&larr; New search</a>
+<h2 class="mt-2">{{ hotel.title }}</h2>
+<p class="text-body-secondary">
+  {{ hotel.city or '' }}{% if hotel.city %} · {% endif %}{{ hotel.region }} ·
+  {% if hotel.price %}${{ '%.0f'|format(hotel.price) }}/night ({{ hotel.price_band }}){% else %}price not listed{% endif %}
+  {% if hotel.rating %} · {{ hotel.rating }} from {{ hotel.reviews_count }} reviews{% endif %}
+</p>
+{% if hotel.image_urls %}
+<div class="row g-2 mb-4">
+  {% for url in hotel.image_urls[:3] %}
+  <div class="col-md-4"><img src="{{ url }}" class="img-fluid rounded hotel-img w-100" alt="{{ hotel.title }}" loading="lazy"></div>
+  {% endfor %}
+</div>
+{% endif %}
+<h5>Amenities</h5>
+<p>{% for a in hotel.amenities %}<span class="badge text-bg-secondary me-1">{{ a }}</span>{% else %}None listed{% endfor %}</p>
+<p class="small">
+  {% if hotel.website %}<a href="{{ hotel.website }}" target="_blank" rel="noopener">Website</a>{% endif %}
+  {% if hotel.phone %} · {{ hotel.phone }}{% endif %}
+</p>
+<h5 class="mt-4">Recent reviews</h5>
+{% for r in reviews %}
+<div class="card card-body mb-2">
+  <div class="small text-body-secondary">{{ (r.published_at or '')[:10] }}{% if r.rating %} · {{ r.rating|int }}/5{% endif %}</div>
+  <div>{{ r.text }}</div>
+</div>
+{% else %}
+<p class="text-body-secondary">No written reviews yet.</p>
+{% endfor %}
+{% endblock %}
