@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block title %}{{ hotel.title }} · Ghana Hotel Recommender{% endblock %}
+{% block content %}
+<a href="javascript:history.back()" class="small">&larr; Back to results</a>
+<h2 class="mt-2">{{ hotel.title }}</h2>
+<p class="text-body-secondary">
+  {{ hotel.city or '' }}{% if hotel.city %} · {% endif %}{{ hotel.region }} ·
+  {% if hotel.price %}${{ '%.0f'|format(hotel.price) }}/night ({{ hotel.price_band }}){% else %}price not listed{% endif %}
+  {% if hotel.rating %} · {{ hotel.rating }} from {{ hotel.reviews_count }} reviews{% endif %}
+</p>
+{% if hotel.image_urls %}
+<div class="row g-2 mb-4">
+  {% for url in hotel.image_urls[:3] %}
+  <div class="col-md-4"><img src="{{ url }}" class="img-fluid rounded hotel-img w-100" alt="{{ hotel.title }}" loading="lazy"></div>
+  {% endfor %}
+</div>
+{% endif %}
+<h5>Amenities</h5>
+<p>{% for a in hotel.amenities %}<span class="badge text-bg-secondary me-1">{{ a }}</span>{% else %}None listed{% endfor %}</p>
+<p class="small">
+  {% if hotel.website %}<a href="{{ hotel.website }}" target="_blank" rel="noopener">Website</a>{% endif %}
+  {% if hotel.phone %} · {{ hotel.phone }}{% endif %}
+</p>
+<h5 class="mt-4">What guests say</h5>
+{% if aspects %}
+<div class="card card-body mb-4">
+  {% for a in aspects %}
+  <div class="row align-items-center mb-2">
+    <div class="col-5 col-md-3 small">{{ a.label }}</div>
+    <div class="col-4 col-md-6">
+      <div class="progress aspect-bar" role="progressbar" aria-label="{{ a.label }}" aria-valuenow="{{ (a.score*100)|round|int }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar {{ 'bg-success' if a.score >= 0.8 else ('bg-warning' if a.score >= 0.6 else 'bg-danger') }}" style="width: {{ (a.score*100)|round|int }}%"></div>
+      </div>
+    </div>
+    <div class="col-3 small text-body-secondary">{{ a.pos }} 👍 · {{ a.neg }} 👎</div>
+    {% if a.quote_pos or a.quote_neg %}
+    <div class="col-12 small mt-1">
+      {% if a.quote_pos %}<div class="quote">“{{ a.quote_pos }}”</div>{% endif %}
+      {% if a.quote_neg %}<div class="quote text-danger-emphasis mt-1">“{{ a.quote_neg }}”</div>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-body-secondary">Not enough written reviews to score this hotel yet.</p>
+{% endif %}
+
+<h5 class="mt-4">Recent reviews</h5>
+{% for r in reviews %}
+<div class="card card-body mb-2">
+  <div class="small text-body-secondary">{{ (r.published_at or '')[:10] }}{% if r.rating %} · {{ r.rating|int }}/5{% endif %}</div>
+  <div>{{ r.text }}</div>
+</div>
+{% else %}
+<p class="text-body-secondary">No written reviews yet.</p>
+{% endfor %}
+{% endblock %}

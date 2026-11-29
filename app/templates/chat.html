@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+{% from "_card.html" import hotel_card %}
+{% block content %}
+<div class="d-flex flex-column gap-3 mb-4">
+  <div class="bubble bubble-bot">{{ question }}</div>
+
+  {% if results %}
+  <div class="bubble bubble-user">{{ text }}</div>
+  <div class="bubble bubble-bot">
+    {% if results.understood %}
+      Here's what I understood:
+      <div class="mt-2">{% for part in results.understood %}<span class="badge rounded-pill text-bg-primary me-1 mb-1">{{ part }}</span>{% endfor %}</div>
+    {% else %}
+      I couldn't pick out a place, budget or amenities, so here are the best-reviewed hotels overall.
+      Try something like "a pool and free breakfast in Accra under $60".
+    {% endif %}
+    <div class="small text-body-secondary mt-2">
+      {{ results.matches|length }} match{{ '' if results.matches|length == 1 else 'es' }}{% if results.other_regions %}, plus options in other regions{% endif %}{% if results.higher_budget %} and a few just above budget{% endif %}.
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<form action="/search" method="post" class="card card-body mb-4">
+  <label for="text" class="form-label visually-hidden">{{ question }}</label>
+  <div class="input-group">
+    <textarea class="form-control" id="text" name="text" rows="2" required
+      placeholder="e.g. A quiet beach resort in Cape Coast with a pool and good food, under $80 a night">{{ text }}</textarea>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </div>
+  {% if not results %}
+  <div class="mt-2 small">Try:
+    {% for ex in examples %}
+    <button type="button" class="btn btn-sm btn-outline-secondary me-1 mt-1"
+      onclick="document.getElementById('text').value=this.textContent.trim()">{{ ex }}</button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</form>
+
+{% if results %}
+  <h4>Best matches</h4>
+  {% if results.matches %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-4">
+    {% for h in results.matches %}{{ hotel_card(h) }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="text-body-secondary">Nothing matches everything you asked for. Here are the closest alternatives.</p>
+  {% endif %}
+
+  {% if results.other_regions %}
+  <h4>Similar hotels in other regions</h4>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-4">
+    {% for h in results.other_regions %}{{ hotel_card(h) }}{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if results.higher_budget %}
+  <h4>Worth a little more</h4>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-4">
+    {% for h in results.higher_budget %}{{ hotel_card(h) }}{% endfor %}
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
