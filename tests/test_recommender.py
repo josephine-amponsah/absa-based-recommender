@@ -88,3 +88,18 @@ def test_vocab_helpers():
     assert price_band(None) == "unknown"
     assert price_band(30.5) == "0-30" and price_band(31) == "31-50" and price_band(800) == "300+"
     assert next_band("300+") is None and next_band("51-70") == "71-100"
+
+
+def test_card_breakdown_scores_what_was_asked(hotels):
+    for h in hotels:
+        if h["place_id"] == "beach_pool":
+            h["aspects"] = {"pool_beach": aspect(9, 1, 0.88), "noise_safety": aspect(1, 0, 0.81)}
+    res = recommend(hotels, region="Central Region", amenities=["pool", "gym"], aspects=["noise_safety"],
+                    priors={"pool_beach": 0.8, "noise_safety": 0.75, "facilities": 0.6})
+    card = next(h for h in res["matches"] if h["place_id"] == "beach_pool")
+    rows = {r["label"]: r for r in card["breakdown"]}
+    assert list(rows) == ["pool", "gym", "Quiet and safety"]
+    assert rows["pool"]["has"] is True and rows["pool"]["review"]["score"] == 88
+    assert rows["pool"]["review"]["estimated"] is False
+    assert rows["gym"]["has"] is False and rows["gym"]["review"]["score"] == 60     # facilities average
+    assert rows["Quiet and safety"]["review"]["estimated"] is True                 # only 1 mention

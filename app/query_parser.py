@@ -43,7 +43,9 @@ class ParsedQuery(BaseModel):
         elif self.min_price:
             parts.append(f"from ${self.min_price:.0f} a night")
         parts += self.amenities
-        parts += [f"good {CATEGORIES[a].lower()}" for a in self.aspects if a in CATEGORIES]
+        # Categories implied by an amenity (pool -> pool and beach) are not repeated.
+        implied = {AMENITY_CATEGORIES.get(a) for a in self.amenities}
+        parts += [f"good {CATEGORIES[a].lower()}" for a in self.aspects if a in CATEGORIES and a not in implied]
         return parts
 
 

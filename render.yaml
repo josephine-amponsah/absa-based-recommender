@@ -1,0 +1,21 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, pick this repo, and Render reads this file.
+services:
+  - type: web
+    name: ghana-hotel-recommender
+    runtime: python
+    plan: free                      # sleeps after 15 min idle; first request then takes ~30-60 s
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r requirements.txt && python scripts/build_db.py
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: CEDIS_PER_USD
+        value: "11.0"               # update to the current rate
+      - key: QUERY_PARSER
+        value: rules                # set to "llm" once ANTHROPIC_API_KEY is added
+      - key: ANTHROPIC_API_KEY
+        sync: false                 # optional; Render asks for the value, it is never stored in git

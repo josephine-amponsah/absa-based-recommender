@@ -1,29 +1,329 @@
 [
-  {"id": "q01", "region": "Central Region", "budget": "51-70", "experience": ["beach access", "pool"], "relevant": []},
-  {"id": "q02", "region": "Central Region", "budget": "31-50", "experience": ["free breakfast", "free wi-fi"], "relevant": []},
-  {"id": "q03", "region": "Central Region", "budget": "101-200", "experience": ["beach access", "spa", "restaurant"], "relevant": []},
-  {"id": "q04", "region": "Central Region", "budget": null, "experience": ["kid-friendly", "pool"], "relevant": []},
-  {"id": "q05", "region": "Central Region", "budget": "0-30", "experience": ["free parking"], "relevant": []},
-  {"id": "q06", "region": "Greater Accra", "budget": "101-200", "experience": ["gym", "business center", "airport shuttle"], "relevant": []},
-  {"id": "q07", "region": "Greater Accra", "budget": "51-70", "experience": ["pool", "free breakfast"], "relevant": []},
-  {"id": "q08", "region": "Greater Accra", "budget": "201-300", "experience": ["spa", "pool", "room service"], "relevant": []},
-  {"id": "q09", "region": "Greater Accra", "budget": null, "experience": ["beach access", "bar"], "relevant": []},
-  {"id": "q10", "region": "Greater Accra", "budget": "31-50", "experience": ["air-conditioned", "free wi-fi"], "relevant": []},
-  {"id": "q11", "region": "Eastern Region", "budget": "51-70", "experience": ["greens and mountains", "pool"], "relevant": []},
-  {"id": "q12", "region": "Eastern Region", "budget": "71-100", "experience": ["waterfront", "restaurant"], "relevant": []},
-  {"id": "q13", "region": "Eastern Region", "budget": null, "experience": ["greens and mountains", "kid-friendly"], "relevant": []},
-  {"id": "q14", "region": "Eastern Region", "budget": "101-200", "experience": ["golf course"], "relevant": []},
-  {"id": "q15", "region": "Eastern Region", "budget": "31-50", "experience": ["free breakfast", "free parking"], "relevant": []},
-  {"id": "q16", "region": "Volta Region", "budget": "51-70", "experience": ["waterfront", "pool"], "relevant": []},
-  {"id": "q17", "region": "Volta Region", "budget": "31-50", "experience": ["greens and mountains"], "relevant": []},
-  {"id": "q18", "region": "Volta Region", "budget": null, "experience": ["beach access", "restaurant", "bar"], "relevant": []},
-  {"id": "q19", "region": "Volta Region", "budget": "71-100", "experience": ["pool", "kid-friendly", "free breakfast"], "relevant": []},
-  {"id": "q20", "region": "Volta Region", "budget": "0-30", "experience": ["free wi-fi"], "relevant": []},
-  {"id": "q21", "region": "Western Region", "budget": "51-70", "experience": ["beach access", "restaurant"], "relevant": []},
-  {"id": "q22", "region": "Western Region", "budget": "101-200", "experience": ["beach access", "pool", "spa"], "relevant": []},
-  {"id": "q23", "region": "Western Region", "budget": null, "experience": ["kid-friendly", "beach access"], "relevant": []},
-  {"id": "q24", "region": "Western Region", "budget": "31-50", "experience": ["free breakfast"], "relevant": []},
-  {"id": "q25", "region": null, "budget": "51-70", "experience": ["pet-friendly", "pool"], "relevant": []},
-  {"id": "q26", "region": null, "budget": null, "experience": ["hot tub", "spa"], "relevant": []},
-  {"id": "q27", "region": null, "budget": "300+", "experience": ["pool", "gym", "spa", "room service"], "relevant": []}
+  {
+    "id": "q01",
+    "text": "Beach access and a pool in the Central Region, up to $70 a night",
+    "region": "Central Region",
+    "max_price": 70,
+    "min_price": null,
+    "amenities": [
+      "beach access",
+      "pool"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q02",
+    "text": "Somewhere in the Central Region with free breakfast and wifi, max $50",
+    "region": "Central Region",
+    "max_price": 50,
+    "min_price": null,
+    "amenities": [
+      "free breakfast",
+      "free wi-fi"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q03",
+    "text": "Beach resort in Cape Coast with a spa and a good restaurant, under $200",
+    "region": "Central Region",
+    "max_price": 200,
+    "min_price": null,
+    "amenities": [
+      "beach access",
+      "spa",
+      "restaurant"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q04",
+    "text": "Family-friendly hotel with a pool in the Central Region",
+    "region": "Central Region",
+    "max_price": null,
+    "min_price": null,
+    "amenities": [
+      "kid-friendly",
+      "pool"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q05",
+    "text": "Cheap place in Cape Coast with free parking, under $30 a night",
+    "region": "Central Region",
+    "max_price": 30,
+    "min_price": null,
+    "amenities": [
+      "free parking"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q06",
+    "text": "Business trip to Accra: gym, business center and airport shuttle, up to $200",
+    "region": "Greater Accra",
+    "max_price": 200,
+    "min_price": null,
+    "amenities": [
+      "gym",
+      "business center",
+      "airport shuttle"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q07",
+    "text": "Hotel in Accra with a pool and free breakfast, under $70",
+    "region": "Greater Accra",
+    "max_price": 70,
+    "min_price": null,
+    "amenities": [
+      "pool",
+      "free breakfast"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q08",
+    "text": "Upscale Accra hotel with a spa, pool and room service, up to $300",
+    "region": "Greater Accra",
+    "max_price": 300,
+    "min_price": null,
+    "amenities": [
+      "spa",
+      "pool",
+      "room service"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q09",
+    "text": "Beach hotel in Accra with a nice bar",
+    "region": "Greater Accra",
+    "max_price": null,
+    "min_price": null,
+    "amenities": [
+      "beach access",
+      "bar"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q10",
+    "text": "Air-conditioned room with wifi in Accra for under $50",
+    "region": "Greater Accra",
+    "max_price": 50,
+    "min_price": null,
+    "amenities": [
+      "air-conditioned",
+      "free wi-fi"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q11",
+    "text": "Pool and mountain views in the Eastern Region, max $70 a night",
+    "region": "Eastern Region",
+    "max_price": 70,
+    "min_price": null,
+    "amenities": [
+      "greens and mountains",
+      "pool"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q12",
+    "text": "Waterfront place in Akosombo with a good restaurant, under $100",
+    "region": "Eastern Region",
+    "max_price": 100,
+    "min_price": null,
+    "amenities": [
+      "waterfront",
+      "restaurant"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q13",
+    "text": "Kid-friendly resort in the hills of the Eastern Region",
+    "region": "Eastern Region",
+    "max_price": null,
+    "min_price": null,
+    "amenities": [
+      "greens and mountains",
+      "kid-friendly"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q14",
+    "text": "Golf hotel in the Eastern Region, up to $200",
+    "region": "Eastern Region",
+    "max_price": 200,
+    "min_price": null,
+    "amenities": [
+      "golf course"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q15",
+    "text": "Free breakfast and parking in the Eastern Region, under $50",
+    "region": "Eastern Region",
+    "max_price": 50,
+    "min_price": null,
+    "amenities": [
+      "free breakfast",
+      "free parking"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q16",
+    "text": "Waterfront hotel with a pool in the Volta Region, under $70",
+    "region": "Volta Region",
+    "max_price": 70,
+    "min_price": null,
+    "amenities": [
+      "waterfront",
+      "pool"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q17",
+    "text": "Mountains and nature in Volta, max $50",
+    "region": "Volta Region",
+    "max_price": 50,
+    "min_price": null,
+    "amenities": [
+      "greens and mountains"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q18",
+    "text": "Beach spot in the Volta Region with a restaurant and bar",
+    "region": "Volta Region",
+    "max_price": null,
+    "min_price": null,
+    "amenities": [
+      "beach access",
+      "restaurant",
+      "bar"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q19",
+    "text": "Family hotel in Volta with a pool and free breakfast, up to $100",
+    "region": "Volta Region",
+    "max_price": 100,
+    "min_price": null,
+    "amenities": [
+      "pool",
+      "kid-friendly",
+      "free breakfast"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q20",
+    "text": "Cheap hotel in the Volta Region with wifi, under $30",
+    "region": "Volta Region",
+    "max_price": 30,
+    "min_price": null,
+    "amenities": [
+      "free wi-fi"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q21",
+    "text": "Beach and a good restaurant in the Western Region, under $70",
+    "region": "Western Region",
+    "max_price": 70,
+    "min_price": null,
+    "amenities": [
+      "beach access",
+      "restaurant"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q22",
+    "text": "Beach resort in Takoradi or Busua with a pool and spa, up to $200",
+    "region": "Western Region",
+    "max_price": 200,
+    "min_price": null,
+    "amenities": [
+      "beach access",
+      "pool",
+      "spa"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q23",
+    "text": "Kid-friendly beach hotel in the Western Region",
+    "region": "Western Region",
+    "max_price": null,
+    "min_price": null,
+    "amenities": [
+      "kid-friendly",
+      "beach access"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q24",
+    "text": "Hotel in the Western Region with free breakfast, under $50",
+    "region": "Western Region",
+    "max_price": 50,
+    "min_price": null,
+    "amenities": [
+      "free breakfast"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q25",
+    "text": "Pet-friendly hotel with a pool, under $70 a night",
+    "region": null,
+    "max_price": 70,
+    "min_price": null,
+    "amenities": [
+      "pet-friendly",
+      "pool"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q26",
+    "text": "Somewhere with a hot tub and spa",
+    "region": null,
+    "max_price": null,
+    "min_price": null,
+    "amenities": [
+      "hot tub",
+      "spa"
+    ],
+    "relevant": []
+  },
+  {
+    "id": "q27",
+    "text": "Luxury hotel with a pool, gym, spa and room service",
+    "region": null,
+    "max_price": null,
+    "min_price": 150,
+    "amenities": [
+      "pool",
+      "gym",
+      "spa",
+      "room service"
+    ],
+    "relevant": []
+  }
 ]
