@@ -14,8 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app import config, db  # noqa: E402
-from app.vocab import UNKNOWN_BAND  # noqa: E402
+from app import db  # noqa: E402
 
 QUERIES = ROOT / "eval" / "queries.json"
 
@@ -29,10 +28,14 @@ def main():
             continue
         pool = [h for h in hotels
                 if (q["region"] is None or h["region"] == q["region"])
-                and (q["budget"] is None or h["price_band"] in (q["budget"], UNKNOWN_BAND))]
-        print(f"\n{q['id']}: {q['region'] or 'any region'} | {q['budget'] or 'any budget'} | {', '.join(q['experience'])}")
+                and (h["price"] is None or q["max_price"] is None or h["price"] <= q["max_price"])
+                and (h["price"] is None or q.get("min_price") is None or h["price"] >= q["min_price"])]
+        print(f"\n{q['id']}: {q['text']}")
         for i, h in enumerate(pool):
-            print(f"  [{i}] {h['title']} ({h['price_band']}, {h['rating']}, {h['reviews_count']} reviews): {', '.join(h['amenities']) or '-'}")
+            price = f"${h['price']:.0f}" if h["price"] else "no price"
+            praised = [c for c, e in h["aspects"].items() if e["pos"] + e["neg"] >= 2 and e["score"] >= 0.85]
+            print(f"  [{i}] {h['title']} ({price}, {h['rating']}, {h['reviews_count']} reviews) "
+                  f"amenities: {', '.join(h['amenities']) or '-'} | praised: {', '.join(praised) or '-'}")
         answer = input("Relevant numbers (comma-separated, blank to skip, q to stop): ").strip()
         if answer.lower() == "q":
             break

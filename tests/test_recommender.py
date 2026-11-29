@@ -1,9 +1,14 @@
-from app.recommender import bayes_rating, match_score, recommend
+from app.recommender import bayes_rating, match_score, recommend, review_score
 from app.vocab import canonical_amenity, next_band, price_band
 
 
 def ids(group):
     return [h["place_id"] for h in group]
+
+
+def aspect(pos, neg, score, quote=None):
+    return {"pos": pos, "neg": neg, "neu": 0, "mentions": pos + neg, "pos_share": pos / (pos + neg),
+            "score": score, "quote_pos": quote, "quote_neg": None}
 
 
 def test_extra_amenities_do_not_lower_the_match():
@@ -22,28 +27,48 @@ def test_bayes_rating_shrinks_small_samples():
     assert bayes_rating(5.0, 3, mean=4.2) < bayes_rating(4.6, 300, mean=4.2)
 
 
-def test_matches_respect_filters_and_keep_unknown_prices(hotels):
-    res = recommend(hotels, region="Central Region", budget="51-70", experience=["beach access", "pool"])
+def test_price_filter_keeps_unknown_prices(hotels):
+    res = recommend(hotels, region="Central Region", max_price=70, amenities=["beach access", "pool"])
     got = ids(res["matches"])
     assert "volta_beach" not in got and "pricier" not in got
-    assert "no_price" in got                   # unknown price is shown, not dropped
-    assert "no_amenities" not in got           # offers nothing requested
-    no_price = next(h for h in res["matches"] if h["place_id"] == "no_price")
-    assert "price not listed" in no_price["reason"]
+    assert "no_price" in got
+    assert "no_amenities" not in got
+    assert "price not listed" in next(h for h in res["matches"] if h["place_id"] == "no_price")["reason"]
 
 
 def test_well_reviewed_full_match_beats_tiny_sample(hotels):
-    res = recommend(hotels, region="Central Region", budget="51-70", experience=["pool"])
-    got = ids(res["matches"])
+    got = ids(recommend(hotels, region="Central Region", max_price=70, amenities=["pool"])["matches"])
     assert got.index("beach_pool") < got.index("pool_only")
 
 
+def test_review_categories_change_the_order(hotels):
+    for h in hotels:
+        if h["place_id"] == "beach_pool":
+            h["aspects"] = {"food": aspect(1, 9, 0.30)}
+        if h["place_id"] == "lots_of_extras":
+            h["aspects"] = {"food": aspect(20, 1, 0.93, "The jollof was superb.")}
+    without = ids(recommend(hotels, region="Central Region", amenities=["beach access"])["matches"])
+    with_food = recommend(hotels, region="Central Region", amenities=["beach access"], aspects=["food"])
+    got = ids(with_food["matches"])
+    assert got.index("lots_of_extras") < got.index("beach_pool")
+
+    top = next(h for h in with_food["matches"] if h["place_id"] == "lots_of_extras")
+    assert top["praised"][0]["category"] == "food" and "praise the food" in top["reason"]
+    weak = next(h for h in with_food["matches"] if h["place_id"] == "beach_pool")
+    assert weak["warned"] and "mixed reviews on food" in weak["reason"]
+
+
+def test_hotels_without_mentions_get_the_category_average():
+    hotel = {"aspects": {}}
+    assert review_score(hotel, ["food"], {"food": 0.85}) == 0.85
+
+
 def test_fallback_groups(hotels):
-    res = recommend(hotels, region="Central Region", budget="51-70", experience=["beach access"])
+    res = recommend(hotels, region="Central Region", max_price=70, amenities=["beach access"])
     assert ids(res["other_regions"]) == ["volta_beach"]
-    assert ids(res["higher_budget"]) == ["pricier"]
+    assert ids(res["higher_budget"]) == ["pricier"]          # $90 is within 1.5 x $70
     all_ids = ids(res["matches"]) + ids(res["other_regions"]) + ids(res["higher_budget"])
-    assert len(all_ids) == len(set(all_ids))   # no hotel appears twice
+    assert len(all_ids) == len(set(all_ids))
 
 
 def test_no_preferences_returns_ranked_catalogue(hotels):
@@ -54,7 +79,7 @@ def test_no_preferences_returns_ranked_catalogue(hotels):
 
 
 def test_hotels_without_amenities_do_not_crash(hotels):
-    res = recommend([h for h in hotels if h["place_id"] == "no_amenities"], experience=["pool"])
+    res = recommend([h for h in hotels if h["place_id"] == "no_amenities"], amenities=["pool"])
     assert res["matches"] == []
 
 

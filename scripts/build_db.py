@@ -136,10 +136,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--db", type=Path, default=ROOT / "data" / "hotels.db")
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
+    parser.add_argument("--skip-aspects", action="store_true", help="Do not score review categories")
     args = parser.parse_args()
     counts = build(args.db, args.data_dir)
     print(f"Built {args.db}: {counts['hotels']} hotels, {counts['amenities']} hotel-amenity pairs, "
           f"{counts['reviews']} reviews")
+    if not args.skip_aspects:
+        from scripts.extract_aspects import run as score_aspects
+        stats = score_aspects(args.db, backend="auto")
+        print(f"Review categories: {stats['hotel_categories']} scores for {stats['hotels']} hotels")
 
 
 if __name__ == "__main__":

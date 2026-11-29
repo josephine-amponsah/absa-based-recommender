@@ -6,14 +6,21 @@
     <div class="card-body">
       <h5 class="card-title"><a href="/hotels/{{ h.place_id }}" class="text-decoration-none">{{ h.title }}</a></h5>
       <p class="card-subtitle text-body-secondary small mb-2">
-        {{ h.city or h.region }} · {{ h.region }} ·
+        {{ h.city or h.region }}{% if h.city %} · {{ h.region }}{% endif %} ·
         {% if h.price %}${{ '%.0f'|format(h.price) }}/night{% else %}price not listed{% endif %}
+        {% if h.rating %} · ★ {{ h.rating }}{% endif %}
       </p>
       <p class="small mb-2">{{ h.reason }}</p>
-      {% for a in h.matched %}<span class="badge text-bg-success me-1">{{ a }}</span>{% endfor %}
-      {% for a in h.missing %}<span class="badge text-bg-light border me-1 text-decoration-line-through">{{ a }}</span>{% endfor %}
+      <div class="mb-2">
+        {% for a in h.matched %}<span class="badge text-bg-success me-1">{{ a }}</span>{% endfor %}
+        {% for a in h.missing %}<span class="badge text-bg-light border me-1 text-decoration-line-through">{{ a }}</span>{% endfor %}
+      </div>
+      {% set top = h.praised[0] if h.praised else none %}
+      {% if top and top.quote %}<p class="small quote mb-0">“{{ top.quote }}”</p>{% endif %}
     </div>
-    <div class="card-footer small text-body-secondary">Score {{ '%.2f'|format(h.score) }}</div>
+    <div class="card-footer small text-body-secondary d-flex justify-content-between">
+      <span>Reviews {{ '%.0f'|format(h.review_score * 100) }}/100</span><span>Score {{ '%.2f'|format(h.score) }}</span>
+    </div>
   </div>
 </div>
 {% endmacro %}
